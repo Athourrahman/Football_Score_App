@@ -13,6 +13,35 @@ class MatchCard extends StatelessWidget {
     this.showScore = true,
   }) : super(key: key);
 
+  // Helper widget untuk gambar network dengan fallback yang aman
+  Widget _buildTeamLogo(String url) {
+    // Jika URL mengandung ID '0' atau kosong, tampilkan icon default langsung
+    if (url.contains('/0.png') || url.isEmpty) {
+      return const Icon(Icons.shield, color: Colors.grey, size: 25);
+    }
+
+    return Image.network(
+      url,
+      width: 25,
+      height: 25,
+      // Error builder: jika gambar gagal dimuat (misal 404), tampilkan icon
+      errorBuilder: (context, error, stackTrace) {
+        return const Icon(Icons.shield, color: Colors.grey, size: 25);
+      },
+      // Loading builder: tampilkan loading kecil saat gambar sedang diambil
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return const SizedBox(
+          width: 25, 
+          height: 25, 
+          child: Center(
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white30)
+          )
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -35,12 +64,12 @@ class MatchCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(match.league, style: Theme.of(context).textTheme.bodyMedium),
-                    const SizedBox(height: 8), // Sedikit lebih banyak spasi
+                    const SizedBox(height: 8),
                     
-                    // --- Widget yang diubah ---
+                    // Baris Tim Home
                     Row(
                       children: [
-                        Image.asset(match.homeLogoPath, width: 20, height: 20),
+                        _buildTeamLogo(match.homeLogoUrl), // Menggunakan URL
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -52,9 +81,11 @@ class MatchCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
+                    
+                    // Baris Tim Away
                     Row(
                       children: [
-                        Image.asset(match.awayLogoPath, width: 20, height: 20),
+                        _buildTeamLogo(match.awayLogoUrl), // Menggunakan URL
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -65,9 +96,8 @@ class MatchCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // --- Akhir widget yang diubah ---
                     
-                    const SizedBox(height: 8), // Sedikit lebih banyak spasi
+                    const SizedBox(height: 8),
                     Text('${match.stadium} • ${match.date}', style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),

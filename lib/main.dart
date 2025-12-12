@@ -1,21 +1,39 @@
-// Salin dan ganti seluruh file ini
 import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 import 'pages/home_page.dart';
 import 'pages/match_list_page.dart';
+import 'pages/search_page.dart'; // <-- JANGAN LUPA IMPORT INI
 
 void main() {
   runApp(const FootballApp());
 }
 
-class FootballApp extends StatefulWidget {
+// 1. FootballApp sekarang HANYA mengatur MaterialApp
+class FootballApp extends StatelessWidget {
   const FootballApp({Key? key}) : super(key: key);
 
   @override
-  State<FootballApp> createState() => _FootballAppState();
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Football Score App',
+      theme: AppTheme.darkTheme,
+      // Home diarahkan ke widget terpisah (MainScreen)
+      // agar MainScreen mendapat context di bawah MaterialApp
+      home: const MainScreen(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
 }
 
-class _FootballAppState extends State<FootballApp> {
+// 2. MainScreen berisi logika UI Utama (Scaffold, AppBar, BottomNav)
+class MainScreen extends StatefulWidget {
+  const MainScreen({Key? key}) : super(key: key);
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = [
@@ -27,50 +45,51 @@ class _FootballAppState extends State<FootballApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Football Score App',
-      theme: AppTheme.darkTheme,
-      home: Scaffold(
-        appBar: AppBar(
-          
-          // --- MODIFIKASI BLOK INI ---
-          title: Row(
-            children: [
-              // Pastikan Anda punya 'app_logo.png' di folder 'assets/'
-              Image.asset(
-                'app_logo.png', 
-                width: 30, // Sesuaikan ukuran logo Anda
-                height: 30,
-                errorBuilder: (context, error, stackTrace) {
-                  // Fallback jika logo gagal dimuat (seperti error Anda sebelumnya)
-                  return const Icon(Icons.sports_soccer, size: 30); 
-                },
-              ), 
-              const SizedBox(width: 10),
-              const Text('Football Score'),
-            ],
-          ),
-          // --- AKHIR MODIFIKASI ---
-
-          actions: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
-            const SizedBox(width: 8),
-            const CircleAvatar(child: Icon(Icons.person)),
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            // Logo Aplikasi
+            Image.asset(
+              'assets/app_logo.png', 
+              width: 30,
+              height: 30,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.sports_soccer, size: 30); 
+              },
+            ), 
             const SizedBox(width: 10),
+            const Text('Football Score'),
           ],
         ),
-        body: _pages[_currentIndex],
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (i) => setState(() => _currentIndex = i),
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.sports_soccer), label: 'Matches'),
-            BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-          ],
-        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              // Navigasi sekarang BERHASIL karena context ini milik MainScreen
+              // yang berada DI BAWAH MaterialApp (Navigator).
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchPage()));
+            },
+          ),
+          const SizedBox(width: 8),
+          const CircleAvatar(
+            radius: 16,
+            backgroundColor: Colors.grey,
+            child: Icon(Icons.person, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 16),
+        ],
       ),
-      debugShowCheckedModeBanner: false,
+      body: _pages[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (i) => setState(() => _currentIndex = i),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.sports_soccer), label: 'Matches'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
     );
   }
 }
